@@ -3,7 +3,7 @@
 With Arturo 0.11 or later, install Unitt and BDD if needed.
 
 ```sh
-arturo -p install unitt 4.0.0-rc.3
+arturo -p install unitt 4.0.0
 arturo -p install bdd
 ```
 
