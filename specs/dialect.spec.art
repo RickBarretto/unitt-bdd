@@ -1,0 +1,92 @@
+import ./"../src/bdd.art"!
+
+describe "Declaration boundaries" [
+    it "validates the whole feature before running any scenario" [
+        touched: #[value: false]
+        problem: try [
+            feature "Invalid" ::
+                scenario "First" [
+                    given "a side effect" -> touched\value: true
+                ]
+
+                print "Should never run"
+        ]
+
+        expects -> error? problem
+        expects -> not? touched\value
+    ]
+
+    it "rejects extra code after a single expression" [
+        touched: #[value: false]
+        problem: try [
+            feature "Invalid" ::
+                scenario "Extra code" ::
+                    then "one expression" -> true
+                    touched\value: true
+        ]
+
+        expects -> error? problem
+        expects -> not? touched\value
+    ]
+
+    it "rejects continuation keywords" [
+        expects -> error? try [
+            feature "Invalid" ::
+                scenario "Invalid" ::
+                    given "a reader" [permissions: 7]
+                    and "another reader" []
+        ]
+
+        expects -> error? try [
+            feature "Invalid" ::
+                scenario "Invalid" ::
+                    then "a result" [true]
+                    but "another result" []
+        ]
+    ]
+
+    it "rejects malformed rows" [
+        expects -> error? try [
+            feature "Bad" ::
+                outline "Bad" ::
+                    then "ok" -> true
+
+                    examples [
+                        [x y]
+                        [1]
+                    ]
+        ]
+    ]
+]
+
+feature "Messages" [
+    scenario "Reading arguments" [
+        given.table: [[name] ["Sam"]] "a contact" -> person: table\1\0
+        when.text: {Hello Sam} "a greeting arrives" -> message: text
+        then "it addresses the contact" [contains? message person]
+    ]
+
+    scenario.skip "Deferred" ::
+        then "not yet" -> true
+]
+
+feature "Independent balances" ::
+    background [
+        given "an initial balance" -> balance: 10
+    ]
+
+    rule "Deposits increase the balance" ::
+        background [
+            given "a deposit" -> balance: balance + 5
+        ]
+
+        scenario "Withdrawing the deposit" [
+            when "the account is emptied" -> balance: 0
+            then "the balance is zero" -> zero? balance
+        ]
+
+        scenario.skip: false "Another deposit" ::
+            then "the previous withdrawal is isolated" [
+                expects.be: 'equal? @[15 balance]
+                expects -> positive? balance
+            ]

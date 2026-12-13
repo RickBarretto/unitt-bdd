@@ -1,0 +1,2 @@
+reporters: ["./src/reporter.art"]
+reporter: "bdd"

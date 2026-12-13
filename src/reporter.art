@@ -1,0 +1,40 @@
+; Decorate a copy so Unitt retains ownership of diffs, diagnostics and totals.
+unitt\registerReporter 'bdd $[report options][
+    view: new report
+    counts: #[passed: 0 failed: 0 skipped: 0]
+    decorate: $[tree depth][
+        loop tree\children 'node [
+            unless null? node [
+                switch node\kind = "suite" [
+                    if prefix? node\description "Feature: " -> inc 'counts\features
+                    decorate node (depth + 1)
+                ][
+                    if prefix? node\description "Scenario: " -> inc 'counts\scenarios
+                    if key? node\attachments 'bdd [
+                        loop node\attachments\bdd 'step [
+                            status: step\status
+                            set counts status 1 + get counts status
+                            label: get #[passed: "" failed: "FAIL  " skipped: "SKIP  "] status
+                            if options\icons -> label: (get #[passed: "✓ " failed: "✗ " skipped: "– "] status) ++ label
+                            if and? options\color [not? empty? label] [
+                                color: get #[passed: "32" failed: "31" skipped: "2"] status
+                                label: "\e[" ++ color ++ "m" ++ label ++ "\e[0m"
+                            ]
+                            node\description: join @[node\description "\n" repeat "  " depth + 1
+                                label capitalize step\keyword " " step\title]
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ]
+    counts\features: 0
+    counts\scenarios: 0
+    loop view\files 'file -> decorate file\tree 1
+    output: unitt\render.output:options\output.icons:options\icons.color:options\color 'terminal view
+    if positive? counts\features [
+        output: join @[output "\n" "Features " counts\features " · Scenarios " counts\scenarios " · Steps "
+            counts\passed " passed · " counts\failed " failed · " counts\skipped " skipped"]
+    ]
+    output
+]

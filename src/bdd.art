@@ -1,0 +1,187 @@
+unless set? 'unitt -> import 'unitt!
+
+export module [
+    ; Arturo quotes one expression after ->. Return that block immediately,
+    ; without evaluating the expression or any trailing declarations.
+    expression: method [tokens][
+        do [return] ++ tokens
+    ]
+
+    stepExpression: method [items start allowed][
+        pos: start + 1
+        while [pos < size items][
+            if and? (in? items\[pos] allowed) [(pos + 1) < size items] [
+                nextToken: items\[pos + 1]
+                if items\[pos] = first [examples] -> break
+                if in? type nextToken [:string :attributeLabel] -> break
+            ]
+            inc 'pos
+        ]
+
+        ensure.that: "Expected an expression after ->" -> pos > start + 1
+        tokens: drop.times:start take items pos
+        body: \expression tokens
+        ensure.that: "Use a block for multiple expressions" -> (size body) = pos - (start + 1)
+        body
+    ]
+
+    readBody: method [context items][
+        grammar: #[
+            feature: [background rule scenario outline]
+            rule: [background scenario outline]
+            background: [given when then]
+            scenario: [given when then]
+            outline: [given when then examples]
+        ]
+        allowed: grammar\[context]
+        nodes: new []
+        pos: 0
+        while [pos < size items][
+            token: items\[pos]
+            ensure.that: join @[context " expects " express allowed ", got " express @[token]] ->
+                in? token allowed
+            kind: to :string token
+            inc 'pos
+            opts: new #[]
+            flags: (in? kind ["scenario" "outline"])? -> ["tags" "category" "skip"] -> ["table" "text"]
+            if in? kind ["rule" "background" "examples"] -> flags: []
+            while [and? (pos < size items) [in? type items\[pos] [:attribute :attributeLabel]]][
+                flag: to :string items\[pos]
+                bare?: attribute? items\[pos]
+                ensure.that: "Invalid attribute for " ++ kind -> in? flag flags
+                inc 'pos
+                switch bare? [
+                    ensure -> flag = "skip"
+                    set opts flag true
+                ][
+                    ensure -> pos < size items
+                    value: items\[pos]
+                    if flag = "table" -> ensure.that: "Expected table rows" ->
+                        and? block? value [every? value => block?]
+                    if flag = "text" -> ensure.that: "Expected text" -> string? value
+                    if flag = "skip" [
+                        ensure.that: "Expected a boolean or a named condition" -> word? value
+                        value: var to :literal value
+                        ensure -> logical? value
+                    ]
+                    set opts flag value
+                    inc 'pos
+                ]
+            ]
+            title: ""
+            unless in? kind ["background" "examples"] [
+                ensure.that: kind ++ " expects a description" -> and? (pos < size items) [string? items\[pos]]
+                title: items\[pos]
+                inc 'pos
+            ]
+            ensure.that: kind ++ " expects a body" -> pos < size items
+            ; Inside a quoted dialect, :: is still a symbol. Like Arturo,
+            ; consume the rest of this block without evaluating its contents.
+            when [
+                and? (items\[pos] = first [::]) [in? kind ["rule" "scenario" "outline"]] [
+                    body: drop.times:(pos + 1) items
+                    pos: size items
+                ]
+                and? (items\[pos] = first [->]) [in? kind ["given" "when" "then"]] [
+                    body: \stepExpression items pos allowed
+                    pos: pos + (1 + size body)
+                ]
+                true [
+                    ensure.that: kind ++ " expects a block" -> block? items\[pos]
+                    body: items\[pos]
+                    inc 'pos
+                ]
+            ]
+            if key? grammar kind -> body: \readBody kind body
+            if kind = "background" -> ensure.that: "background must come first" -> empty? nodes
+            if kind = "examples" [
+                ensure.that: "examples must end an outline and contain rows" ->
+                    all? @[pos = size items (size body) > 1 every? body => block?]
+                header: first body
+                ensure -> and? (not? empty? header) [every? header => word?]
+                ensure.that: "Duplicate example columns" -> (size unique header) = size header
+                slots: map header 'col -> join @["<" to :string col ">"]
+                loop nodes 'step [
+                    loop match step\title {/<[a-zA-Z_][a-zA-Z_0-9]*>/} 'slot [
+                        ensure.that: "Unknown example column " ++ slot -> in? slot slots
+                    ]
+                ]
+                ensure.that: "Example row width differs from header" -> every? body 'row [(size row) = size header]
+            ]
+            append 'nodes #[kind: kind title: title opts: opts body: body]
+        ]
+        ensure.that: "Empty " ++ context -> not? empty? nodes
+        if in? context ["feature" "rule"] -> ensure.that: context ++ " needs a scenario, outline or rule" ->
+            some? nodes 'entry [entry\kind <> "background"]
+        if context = "outline" -> ensure.that: "outline needs steps and examples" ->
+            and? ((size nodes) > 1) [(last nodes)\kind = "examples"]
+        nodes
+    ]
+
+    runSteps: [
+        _history: new []
+        _stopped?: false
+        _exception: null
+        loop _steps '_step [
+            _status: "skipped"
+            unless _stopped? [
+                if key? _step\opts 'table -> table: new _step\opts\table
+                if key? _step\opts 'text -> text: _step\opts\text
+                _exception: try [
+                    _priorChecks: size unittCase\assertions
+                    _values: @[do _step\body]
+                    if and? (_step\kind = "then") [_priorChecks = size unittCase\assertions] [
+                        ensure.that: "then expects a boolean result or an assertion" ->
+                            and? (not? empty? _values) [logical? last _values]
+                        unitt\record express _step\body last _values
+                    ]
+                ]
+                ; Unitt 4 exposes the active case dynamically during synchronous execution.
+                _stopped?: or? error? _exception [some? unittCase\assertions '_check [not? _check\passed]]
+                _status: (_stopped?)? -> "failed" -> "passed"
+            ]
+            _caption: _step\title
+            if key? _options 'cases [
+                loop _options\cases\args '_column [
+                    _caption: replace _caption ("<" ++ (to :string _column) ++ ">") (to :string var to :literal _column)
+                ]
+            ]
+            append '_history #[keyword: _step\kind title: _caption status: _status]
+        ]
+        unitt\attach 'bdd _history
+        if error? _exception -> throw _exception
+    ]
+
+    register: method [_nodes _inherited][
+        _before: _inherited
+        loop _nodes '_node [
+            when [
+                _node\kind = "background" [_before: _before ++ _node\body]
+                _node\kind = "rule" [
+                    _nested: _node\body
+                    _prior: _before
+                    unitt\describe "Rule: " ++ _node\title [_bdd\register _nested _prior]
+                ]
+                true [
+                    _steps: _before ++ _node\body
+                    _options: _node\opts
+                    if _node\kind = "outline" [
+                        _data: (last _steps)\body
+                        _steps: take _steps ((size _steps) - 1)
+                        _options\cases: #[args: first _data rows: drop _data]
+                    ]
+                    unitt\declare "Scenario: " ++ _node\title \runSteps _options
+                ]
+            ]
+        ]
+    ]
+
+    feature: method.public [_title :string _body :block][
+        ;; description: « declare an executable feature
+        ;; returns: :nothing
+        ;; example: { feature "Math" [scenario "Addition" [then "one plus one is two" -> 2 = 1 + 1]] }
+        _bdd: this
+        _declarations: \readBody "feature" _body
+        unitt\describe "Feature: " ++ _title [_bdd\register _declarations []]
+    ]
+]

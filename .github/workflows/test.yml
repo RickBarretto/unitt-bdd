@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arturo-lang/setup-arturo@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          os: linux
+          arch: amd64
+          from: latest
+      - name: Install dependencies
+        run: |
+          arturo -p install climax 0.1.0
+          arturo -p install progressive 0.0.3
+          arturo -p install unitt 4.0.0-rc.2
+      - run: unitt
+      - run: bash tests/integration.sh

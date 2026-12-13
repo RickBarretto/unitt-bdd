@@ -1,0 +1,18 @@
+import ./"../src/bdd.art"!
+
+feature "Access permissions" ::
+    background [
+        given "a reader" -> permissions: 7
+    ]
+
+    rule "Readers can open documents" ::
+        scenario.tags: [fast] "Opening a document" ::
+            when "the reader requests access" [
+                when [
+                    permissions > 0 [granted: true]
+                    true [granted: false]
+                ]
+            ]
+
+            then "access is granted" -> granted
+            then "the read bits are preserved" -> 3 = and permissions 3

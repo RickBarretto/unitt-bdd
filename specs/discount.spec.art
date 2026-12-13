@@ -1,0 +1,16 @@
+import ./"../src/bdd.art"!
+
+feature "Discounts" ::
+    outline "Applying a discount" ::
+        given "a product costing $<price>" -> original: price
+
+        when "a <discount>% discount is applied" ->
+            actual: original - ((original * discount) / 100)
+
+        then "the final price is $<total>" -> actual = total
+
+        examples [
+            [price discount total]
+            [100   10       90]
+            [200   25       150]
+        ]
