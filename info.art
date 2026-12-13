@@ -2,10 +2,10 @@ entry: "src/bdd"
 provides: #[reporter: "src/reporter"]
 depends: [[unitt >= 4.0.0-rc.2]]
 requires: [>= 0.11.0]
-name: "unitt-bdd"
+name: "bdd"
 description: "Executable behavior specifications for Unitt"
 license: "MIT"
 authors: ["RickBarretto"]
-repository: "https://github.com/RickBarretto/unitt-bdd"
+repository: "https://github.com/RickBarretto/bdd"
 keywords: [arturo testing bdd gherkin]
 categories: [development tool]

@@ -4,7 +4,7 @@ Import Unitt before the reporter in the parent process. Each worker imports the 
 
 ```arturo
 import 'unitt!
-import "unitt-bdd/reporter"!
+import "bdd/reporter"!
 
 report: unitt\run.jobs:2 ["specs/cart.spec.art" "specs/prices.spec.art"]
 print unitt\render.output:"full" 'bdd report
@@ -17,7 +17,7 @@ Use `report\exitCode` for automation. JSON v1 case nodes store ordered step dict
 To show steps alongside ordinary tests, register the reporter in `config.art`.
 
 ```arturo
-reporters: ["unitt-bdd/reporter"]
+reporters: ["bdd/reporter"]
 reporter: "bdd"
 ```
 

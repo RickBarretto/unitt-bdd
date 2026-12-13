@@ -3,16 +3,16 @@ set -euo pipefail
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 packages="$work/.arturo/packages"
-mkdir -p "$packages"/{cache,specs}/unitt-bdd "$work/project"
+mkdir -p "$packages"/{cache,specs}/bdd "$work/project"
 for dep in unitt climax progressive; do
     for part in cache specs; do
         ln -s "$HOME/.arturo/packages/$part/$dep" "$packages/$part/$dep"
     done
 done
-mkdir "$packages/cache/unitt-bdd/0.1.0"
-cp -R src info.art "$packages/cache/unitt-bdd/0.1.0/"
-sed 's|src/bdd"|src/bdd.art"|;s|src/reporter"|src/reporter.art"|' info.art > "$packages/specs/unitt-bdd/0.1.0.art"
-echo 'version: 0.1.0' >> "$packages/specs/unitt-bdd/0.1.0.art"
+mkdir "$packages/cache/bdd/0.1.0"
+cp -R src info.art "$packages/cache/bdd/0.1.0/"
+sed 's|src/bdd"|src/bdd.art"|;s|src/reporter"|src/reporter.art"|' info.art > "$packages/specs/bdd/0.1.0.art"
+echo 'version: 0.1.0' >> "$packages/specs/bdd/0.1.0.art"
 export HOME="$work"
 run() { unitt --no-progress "$@"; }
 run --jobs 2 > "$work/all"
@@ -23,11 +23,11 @@ run --file "$work/cart.spec.art" | grep "Then the cart contains two apples"
 cd "$work/project"
 mkdir specs
 cat > config.art <<'ART'
-reporters: ["unitt-bdd/reporter"]
+reporters: ["bdd/reporter"]
 reporter: "bdd"
 ART
 cat > specs/failure.spec.art <<'ART'
-import "unitt-bdd"!
+import "bdd"!
 feature "Failures" [
     scenario "Mismatch" [
         then "wrong" [expects.be: 'equal? @[1 2]]
@@ -56,7 +56,7 @@ grep '1 tests' rerun
 run --only fast --reporter json > result.json
 python3 -c 'import json; r=json.load(open("result.json")); assert r["summary"]["passed"]==1 and r["files"][0]["tree"]["children"][0]["children"][0]["attachments"]["bdd"][0]["status"]=="passed"'
 run --file specs/ordinary.spec.art --reporter terminal | grep '1 tests'
-arturo --no-color -e 'import "unitt-bdd"! import "unitt-bdd/reporter"! ensure -> in? "bdd" unitt\reporters' > import.log
+arturo --no-color -e 'import "bdd"! import "bdd/reporter"! ensure -> in? "bdd" unitt\reporters' > import.log
 test ! -s import.log
 cat > count.art <<'ART'
 unitt\registerReporter 'count $[report options][to :string report\summary\tests]

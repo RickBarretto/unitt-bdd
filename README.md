@@ -1,4 +1,4 @@
-<h1 align="center"><i>feature ❛<b>unitt-bdd</b>❜</i></h1>
+<h1 align="center"><i>feature ❛<b>Behavior-Driven Design</b>❜</i></h1>
 
 <p align="center">
     <i>Describe what your software <b>should do</b>.</i>
@@ -18,10 +18,10 @@
     <a href="https://github.com/RickBarretto/unitt-bdd/actions"><img src="https://img.shields.io/github/actions/workflow/status/RickBarretto/unitt-bdd/test.yml?style=flat&amp;colorA=000000&amp;colorB=000000" alt="CI status" /></a>
 </p>
 
-Write behavior-driven tests in Arturo with **unitt-bdd**, a plugin for [Unitt](https://github.com/RickBarretto/unitt). Describe each step alongside the code that runs it.
+Write behavior-driven tests in Arturo with **bdd**, a plugin for [Unitt](https://github.com/RickBarretto/unitt). Describe each step alongside the code that runs it.
 
 ```arturo
-import "unitt-bdd"!
+import "bdd"!
 
 feature "Shopping cart" ::
     scenario.tags: [checkout] "Adding two apples" ::
@@ -47,7 +47,7 @@ Each sentence in the report comes from the test itself. There is no separate `.f
 ## Installation
 
 ```sh
-arturo -p install unitt-bdd
+arturo -p install bdd
 ```
 
 Run your scenarios alongside your existing tests with the `unitt` command.
@@ -59,7 +59,7 @@ Save the opening example as `specs/cart.spec.art`. You can mix `feature` and `de
 For step-by-step output, add the reporter to your project's `config.art`. If you already load other reporters, append the plugin to the existing list.
 
 ```arturo
-reporters: ["unitt-bdd/reporter"]
+reporters: ["bdd/reporter"]
 reporter: "bdd"
 ```
 
@@ -81,7 +81,7 @@ Use `::` for the rest of a file or block. Wrap a scenario in brackets when anoth
 Use `background` for steps shared by several scenarios. Use an `outline` to exercise the same behavior with different values. Keep reusable implementation in ordinary Arturo functions.
 
 ```arturo
-import "unitt-bdd"!
+import "bdd"!
 
 feature "Discounts" ::
     outline "Applying a discount" ::
@@ -100,7 +100,7 @@ feature "Discounts" ::
 
 ```arturo
 import 'unitt!
-import "unitt-bdd/reporter"!
+import "bdd/reporter"!
 
 report: unitt\run "specs/cart.spec.art"
 print unitt\render 'bdd report

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to unitt-bdd are recorded here.
+All notable changes to bdd are recorded here.
 
 ## Unreleased
 
