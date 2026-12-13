@@ -1,6 +1,6 @@
 # Writing features
 
-Start with `import "bdd"!` and declare a feature with `feature "description" ::`. The reader validates the declaration tree before registering the feature with Unitt. Keep imports, helper definitions and named conditions at file scope.
+With BDD loaded through [Unitt plugins](PROGRAMMATIC.md#existing-unitt-projects) or an explicit `import "bdd"!`, declare a feature with `feature "description" ::`. The reader validates the declaration tree before registering the feature with Unitt. Keep imports, helper definitions and named conditions at file scope.
 
 | Inside | Declarations |
 | --- | --- |

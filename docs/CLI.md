@@ -15,4 +15,4 @@ Copy the case ID from the failure report. To run only BDD scenarios, give them a
 
 ## Output
 
-Choose `unitt --reporter bdd` after registering the plugin. Use `--output full` for assertions or `--failed-only` for failures. Unitt 4.0.0-rc.2 uses its built-in terminal reporter in watch mode. Run `unitt --reporter json` for machine-readable results including step attachments.
+Choose `unitt --reporter bdd` after registering the plugin. Use `--output full` for assertions or `--failed-only` for failures. Unitt 4.0.0-rc.3 uses its built-in terminal reporter in watch mode. Run `unitt --reporter json` for machine-readable results including step attachments.

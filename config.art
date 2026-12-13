@@ -1,2 +1,4 @@
+path: "specs"
+plugins: ["./src/bdd.art"]
 reporters: ["./src/reporter.art"]
 reporter: "bdd"

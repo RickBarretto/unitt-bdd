@@ -21,8 +21,6 @@
 Write behavior-driven tests in Arturo with **bdd**, a plugin for [Unitt](https://github.com/RickBarretto/unitt). Describe each step alongside the code that runs it.
 
 ```arturo
-import "bdd"!
-
 feature "Shopping cart" ::
     scenario.tags: [checkout] "Adding two apples" ::
         given "an empty cart" -> cart: new []
@@ -31,7 +29,7 @@ feature "Shopping cart" ::
 ```
 
 > [!IMPORTANT]
-> Requires **Arturo 0.11** and **Unitt 4**. Unitt discovers `.spec.art` files under `specs/` by default.
+> Requires **Arturo 0.11** and **Unitt 4.0.0-rc.3 or later**. Unitt discovers `.spec.art` files under `specs/` by default.
 
 [At a glance](#at-a-glance) · [Installation](#installation) · [Quick start](#quick-start) · [Run tests](#run-tests) ·
 [Write tests](#write-tests) · [Use from Arturo](#use-from-arturo) · [Documentation](#documentation)
@@ -56,9 +54,10 @@ Run your scenarios alongside your existing tests with the `unitt` command.
 
 Save the opening example as `specs/cart.spec.art`. You can mix `feature` and `describe` in the same file.
 
-For step-by-step output, add the reporter to your project's `config.art`. If you already load other reporters, append the plugin to the existing list.
+Add BDD to `plugins` in your project's `config.art` to load the DSL for every spec. For step-by-step output, also register and select the BDD reporter. Append each entry to its list if you already load other plugins or reporters.
 
 ```arturo
+plugins: ["bdd"]
 reporters: ["bdd/reporter"]
 reporter: "bdd"
 ```
@@ -81,8 +80,6 @@ Use `::` for the rest of a file or block. Wrap a scenario in brackets when anoth
 Use `background` for steps shared by several scenarios. Use an `outline` to exercise the same behavior with different values. Keep reusable implementation in ordinary Arturo functions.
 
 ```arturo
-import "bdd"!
-
 feature "Discounts" ::
     outline "Applying a discount" ::
         given "a price of $<price>" -> amount: price
@@ -102,7 +99,7 @@ feature "Discounts" ::
 import 'unitt!
 import "bdd/reporter"!
 
-report: unitt\run "specs/cart.spec.art"
+report: unitt\run.plugins:["bdd"] "specs/cart.spec.art"
 print unitt\render 'bdd report
 ```
 
@@ -111,6 +108,7 @@ print unitt\render 'bdd report
 - [Writing features](docs/API.md)
 - [Command line](docs/CLI.md)
 - [Programmatic usage and reporting](docs/PROGRAMMATIC.md)
-- [Examples](specs)
+- [Standalone example](example)
+- [More examples](specs)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

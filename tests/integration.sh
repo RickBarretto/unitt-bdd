@@ -3,7 +3,7 @@ set -euo pipefail
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 packages="$work/.arturo/packages"
-mkdir -p "$packages"/{cache,specs}/bdd "$work/project"
+mkdir -p "$packages"/{cache,specs}/bdd "$work/project" "$work/example"
 for dep in unitt climax progressive; do
     for part in cache specs; do
         ln -s "$HOME/.arturo/packages/$part/$dep" "$packages/$part/$dep"
@@ -18,16 +18,25 @@ run() { unitt --no-progress "$@"; }
 run --jobs 2 > "$work/all"
 grep 'Then the final price is $150' "$work/all"
 grep '0 error' "$work/all"
-awk '/^```arturo/{n++;next} /^```/{if(n==1)exit} n==1' README.md > "$work/cart.spec.art"
-run --file "$work/cart.spec.art" | grep "Then the cart contains two apples"
+cp -R example/. "$work/example/"
+(cd "$work/example" && run) | grep 'Then the cart contains two apples'
+awk '/^```arturo/{n++;next} /^```/{if(n==1)exit} n==1' README.md > "$work/project/cart.art"
 cd "$work/project"
 mkdir specs
 cat > config.art <<'ART'
+plugins: ["bdd"]
 reporters: ["bdd/reporter"]
 reporter: "bdd"
 ART
+run --file cart.art | grep "Then the cart contains two apples"
+cat > programmatic.art <<'ART'
+import "unitt"!
+report: unitt\run.plugins:["bdd"] "cart.art"
+print unitt\render 'json report
+ART
+arturo --no-color programmatic.art > programmatic.json
+python3 -c 'import json; r=json.load(open("programmatic.json")); assert r["exitCode"] == 0 and r["summary"]["passed"] == 1, r'
 cat > specs/failure.spec.art <<'ART'
-import "bdd"!
 feature "Failures" [
     scenario "Mismatch" [
         then "wrong" [expects.be: 'equal? @[1 2]]
@@ -61,7 +70,10 @@ test ! -s import.log
 cat > count.art <<'ART'
 unitt\registerReporter 'count $[report options][to :string report\summary\tests]
 ART
-echo 'reporters: ["./count.art"]' > config.art
+cat > config.art <<'ART'
+plugins: ["bdd"]
+reporters: ["./count.art"]
+ART
 run --reporter count --only fast | grep -Fx 1
 status=0
 run --file missing --reporter json > problem.json 2>/dev/null || status=$?

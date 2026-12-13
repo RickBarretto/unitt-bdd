@@ -1,5 +1,3 @@
-import ./"../src/bdd.art"!
-
 feature "Discounts" ::
     outline "Applying a discount" ::
         given "a product costing $<price>" -> original: price

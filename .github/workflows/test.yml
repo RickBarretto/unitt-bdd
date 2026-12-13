@@ -19,7 +19,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          arturo -p install unitt 4.0.0-rc.2
+          arturo -p install unitt 4.0.0-rc.3
 
       - run: unitt
       - run: bash tests/integration.sh

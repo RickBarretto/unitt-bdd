@@ -1,5 +1,3 @@
-import ./"../src/bdd.art"!
-
 describe "Declaration boundaries" [
     it "validates the whole feature before running any scenario" [
         touched: #[value: false]

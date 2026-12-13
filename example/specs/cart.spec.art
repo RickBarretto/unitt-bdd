@@ -1,0 +1,5 @@
+feature "Shopping cart" ::
+    scenario "Adding two apples" ::
+        given "an empty cart" -> cart: new []
+        when "I add two apples" -> append 'cart ["apple" "apple"]
+        then "the cart contains two apples" -> 2 = size cart

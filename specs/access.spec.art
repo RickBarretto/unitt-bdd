@@ -1,5 +1,3 @@
-import ./"../src/bdd.art"!
-
 feature "Access permissions" ::
     background [
         given "a reader" -> permissions: 7

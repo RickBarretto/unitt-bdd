@@ -1,0 +1,3 @@
+plugins: ["bdd"]
+reporters: ["bdd/reporter"]
+reporter: "bdd"

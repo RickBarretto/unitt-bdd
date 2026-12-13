@@ -3,7 +3,7 @@
 With Arturo 0.11 installed, run these commands from the repository root on Linux. The specs and reporter use the local source.
 
 ```sh
-arturo -p install unitt 4.0.0-rc.2
+arturo -p install unitt 4.0.0-rc.3
 unitt
 bash tests/integration.sh
 ```

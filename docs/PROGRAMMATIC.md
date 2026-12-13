@@ -1,12 +1,12 @@
 # Programmatic usage and reporting
 
-Import Unitt before the reporter in the parent process. Each worker imports the DSL in its own feature file.
+Import Unitt before the reporter in the parent process. Pass `.plugins:["bdd"]` to `unitt\run` so each worker loads the DSL before executing its spec.
 
 ```arturo
 import 'unitt!
 import "bdd/reporter"!
 
-report: unitt\run.jobs:2 ["specs/cart.spec.art" "specs/prices.spec.art"]
+report: unitt\run.jobs:2.plugins:["bdd"] ["specs/cart.spec.art" "specs/prices.spec.art"]
 print unitt\render.output:"full" 'bdd report
 ```
 
@@ -14,9 +14,10 @@ Use `report\exitCode` for automation. JSON v1 case nodes store ordered step dict
 
 ## Existing Unitt projects
 
-To show steps alongside ordinary tests, register the reporter in `config.art`.
+Add BDD to `plugins` in `config.art` to enable its DSL in specs. To show steps alongside ordinary tests, also register and select the BDD reporter.
 
 ```arturo
+plugins: ["bdd"]
 reporters: ["bdd/reporter"]
 reporter: "bdd"
 ```
