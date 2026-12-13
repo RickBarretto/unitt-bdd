@@ -6,6 +6,6 @@ name: "bdd"
 description: "Executable behavior specifications for Unitt"
 license: "MIT"
 authors: ["RickBarretto"]
-repository: "https://github.com/RickBarretto/bdd"
+repository: "https://github.com/RickBarretto/unitt-bdd"
 keywords: [arturo testing bdd gherkin]
 categories: [development tool]

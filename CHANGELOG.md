@@ -2,6 +2,10 @@
 
 All notable changes to bdd are recorded here.
 
+## 0.1.0
+
+Initial release of the executable BDD DSL, Unitt reporter and plugin integration.
+
 ## Unreleased
 
 ### Added
