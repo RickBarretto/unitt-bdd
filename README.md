@@ -29,7 +29,7 @@ feature "Shopping cart" ::
 ```
 
 > [!IMPORTANT]
-> Requires **Arturo 0.11** and **Unitt 4.0.0-rc.3 or later**. Unitt discovers `.spec.art` files under `specs/` by default.
+> Requires **Arturo 0.11** and **Unitt 4.0.0 or later**. Unitt discovers `.spec.art` files under `specs/` by default.
 
 [At a glance](#at-a-glance) · [Installation](#installation) · [Quick start](#quick-start) · [Run tests](#run-tests) ·
 [Write tests](#write-tests) · [Use from Arturo](#use-from-arturo) · [Documentation](#documentation)

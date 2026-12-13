@@ -1,6 +1,6 @@
 entry: "src/bdd"
 provides: #[reporter: "src/reporter"]
-depends: [[unitt >= 4.0.0-rc.3]]
+depends: [[unitt >= 4.0.0]]
 requires: [>= 0.11.0]
 name: "bdd"
 description: "Executable behavior specifications for Unitt"

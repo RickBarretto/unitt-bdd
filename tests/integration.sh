@@ -9,10 +9,10 @@ for dep in unitt climax progressive; do
         ln -s "$HOME/.arturo/packages/$part/$dep" "$packages/$part/$dep"
     done
 done
-mkdir "$packages/cache/bdd/0.1.0"
-cp -R src info.art "$packages/cache/bdd/0.1.0/"
-sed 's|src/bdd"|src/bdd.art"|;s|src/reporter"|src/reporter.art"|' info.art > "$packages/specs/bdd/0.1.0.art"
-echo 'version: 0.1.0' >> "$packages/specs/bdd/0.1.0.art"
+mkdir "$packages/cache/bdd/1.0.0"
+cp -R src info.art "$packages/cache/bdd/1.0.0/"
+sed 's|src/bdd"|src/bdd.art"|;s|src/reporter"|src/reporter.art"|' info.art > "$packages/specs/bdd/1.0.0.art"
+echo 'version: 1.0.0' >> "$packages/specs/bdd/1.0.0.art"
 export HOME="$work"
 run() { unitt --no-progress "$@"; }
 run --jobs 2 > "$work/all"
