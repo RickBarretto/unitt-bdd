@@ -18,8 +18,7 @@
     <a href="https://github.com/RickBarretto/unitt-bdd/actions"><img src="https://img.shields.io/github/actions/workflow/status/RickBarretto/unitt-bdd/test.yml?style=flat&amp;colorA=000000&amp;colorB=000000" alt="CI status" /></a>
 </p>
 
-
-Describe behavior in Arturo. Write each step beside the code that exercises it, and share the resulting story with your team.
+Write behavior-driven tests in Arturo with **unitt-bdd**, a plugin for [Unitt](https://github.com/RickBarretto/unitt). Describe each step alongside the code that runs it.
 
 ```arturo
 import "unitt-bdd"!
@@ -47,14 +46,11 @@ Each sentence in the report comes from the test itself. There is no separate `.f
 
 ## Installation
 
-For development, clone this repository and install the dependencies from its root.
-
 ```sh
-arturo -p install unitt 4.0.0-rc.2
-unitt
+arturo -p install unitt-bdd
 ```
 
-The examples in this checkout import the local source. The snippets below use the installed package and its `unitt-bdd` executable. See [Contributing](CONTRIBUTING.md) for an isolated package test before publication.
+Run your scenarios alongside your existing tests with the `unitt` command.
 
 ## Quick start
 
@@ -67,9 +63,7 @@ reporters: ["unitt-bdd/reporter"]
 reporter: "bdd"
 ```
 
-Run `unitt`. This checkout already configures the local reporter, so use `import ./"../src/bdd.art"!` in local specs.
-
-Change the expected count to 3. The report shows the failed step, the two values and a command to rerun the scenario.
+Run `unitt` from your project root. To see a failure, change `2 = size cart` to `3 = size cart` and run it again. The report highlights the failed step and gives you a command to rerun just that scenario.
 
 ## Run tests
 
@@ -87,6 +81,8 @@ Use `::` for the rest of a file or block. Wrap a scenario in brackets when anoth
 Use `background` for steps shared by several scenarios. Use an `outline` to exercise the same behavior with different values. Keep reusable implementation in ordinary Arturo functions.
 
 ```arturo
+import "unitt-bdd"!
+
 feature "Discounts" ::
     outline "Applying a discount" ::
         given "a price of $<price>" -> amount: price
