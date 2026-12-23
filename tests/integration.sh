@@ -1,26 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
+candidate=$(cd "${1:?Pass the path to the Unitt v4.1.0-rc.1 checkout}" && pwd)
+version=4.1.0-rc.1
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 packages="$work/.arturo/packages"
 mkdir -p "$packages"/{cache,specs}/bdd "$work/project" "$work/example"
-for dep in unitt climax progressive; do
+for dep in climax progressive; do
     for part in cache specs; do
         ln -s "$HOME/.arturo/packages/$part/$dep" "$packages/$part/$dep"
     done
 done
+mkdir -p "$packages/cache/unitt/$version" "$packages/specs/unitt"
+cp -R "$candidate/src" "$packages/cache/unitt/$version/"
+sed 's|src/unitt"|src/unitt.art"|;s|src/app"|src/app.art"|' "$candidate/info.art" > "$packages/specs/unitt/$version.art"
+printf '\nversion: %s\n' "$version" >> "$packages/specs/unitt/$version.art"
 mkdir "$packages/cache/bdd/1.0.0"
 cp -R src info.art "$packages/cache/bdd/1.0.0/"
 sed 's|src/bdd"|src/bdd.art"|;s|src/reporter"|src/reporter.art"|' info.art > "$packages/specs/bdd/1.0.0.art"
 echo 'version: 1.0.0' >> "$packages/specs/bdd/1.0.0.art"
 export HOME="$work"
-run() { unitt --no-progress "$@"; }
+run() { arturo "$packages/cache/unitt/$version/src/app.art" --no-progress "$@"; }
 run --jobs 2 > "$work/all"
 grep 'Then the final price is $150' "$work/all"
 grep '0 error' "$work/all"
+run --file specs/discount.spec.art --reporter json > "$work/examples.json"
+python3 -c 'import json, sys; r=json.load(open(sys.argv[1])); assert r["exitCode"] == 0 and r["summary"]["passed"] == 3, r' "$work/examples.json"
 cp -R example/. "$work/example/"
 (cd "$work/example" && run) | grep 'Then the cart contains two apples'
-awk '/^```arturo/{n++;next} /^```/{if(n==1)exit} n==1' README.md > "$work/project/cart.art"
+awk '/^~~~~ arturo$/{example=1;next} example && /^~~~~$/{exit} example' README.md > "$work/project/cart.art"
 cd "$work/project"
 mkdir specs
 cat > config.art <<'ART'

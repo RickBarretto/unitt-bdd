@@ -12,14 +12,15 @@ jobs:
           arch: amd64
           from: latest
 
-      - name: Add Arturo package binaries to PATH
-        run: |
-          echo "$HOME/.arturo/bin" >> "$GITHUB_PATH"
-          echo "$HOME/.arturo/packages/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+        with:
+          repository: RickBarretto/unitt
+          ref: v4.1.0-rc.1
+          path: .unitt-candidate
 
       - name: Install dependencies
         run: |
-          arturo -p install unitt 4.0.0
+          arturo -p install climax 0.1.0
+          arturo -p install progressive 0.0.3
 
-      - run: unitt
-      - run: bash tests/integration.sh
+      - run: bash tests/integration.sh .unitt-candidate

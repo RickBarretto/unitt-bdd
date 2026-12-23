@@ -1,3 +1,7 @@
+examples "Calculating a discount with Unitt examples" [
+    [100 - ((100 * 10) / 100)] ~> [90]
+]
+
 feature "Discounts" ::
     outline "Applying a discount" ::
         given "a product costing $<price>" -> original: price
